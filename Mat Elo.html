@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mat Elo — jiu-jitsu rating tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Mono:wght@400;500&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ERNEST'S BRAND — v1.2 (embedded)
+   ============================================================ */
+:root{
+  color-scheme: dark;
+  --font-serif:'EB Garamond',Georgia,serif;
+  --font-ui:'Source Sans 3',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono:'SF Mono','Fira Mono',ui-monospace,monospace;
+  --bg:#050a0e; --surface:#091622; --surface-high:#0f2030; --border:#0f2030;
+  --text:#eaf4ff; --muted:#2a5070; --muted-text:#6a90b8;
+  --accent:#0077b6; --accent-text:#5bc0eb; --accent-dim:#002a40; --link:#5bc0eb;
+  --error:#e11d48; --error-text:#fb7185;
+  --warning:#fbbf24; --warning-text:#fde68a;
+  --success:#10b981; --success-text:#6ee7b7;
+  --carmine:#9b1c1c; --carmine-text:#e07070;
+  --error-dim: color-mix(in srgb, var(--error) 14%, var(--bg));
+  --warning-dim: color-mix(in srgb, var(--warning) 16%, var(--bg));
+  --success-dim: color-mix(in srgb, var(--success) 16%, var(--bg));
+  --carmine-dim: color-mix(in srgb, var(--carmine) 14%, var(--bg));
+  --disabled-bg:#0f2030; --disabled-text:#6a90b8;
+  --cat-1:#0ea5e9; --cat-2:#3fae82; --cat-3:#6366f1; --cat-4:#f5a524; --cat-5:#a11d33; --cat-6:#8a9a8e;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px; --space-12:48px;
+  --radius-sm:2px; --radius-md:4px; --radius-lg:6px; --radius-full:9999px;
+  --shadow-raised: 0 1px 3px rgba(0,0,0,0.40);
+  --shadow-card:   0 2px 8px rgba(0,0,0,0.50), 0 10px 26px rgba(0,0,0,0.30);
+  --shadow-hover:  0 4px 14px rgba(0,0,0,0.55), 0 18px 44px rgba(0,0,0,0.40);
+  --shadow-overlay:0 8px 24px rgba(0,0,0,0.60), 0 24px 64px rgba(0,0,0,0.45);
+  --z-base:0; --z-sticky:100; --z-scrim:200; --z-modal:300; --z-popover:400; --z-toast:500;
+  --scrim:rgba(2,6,10,0.60);
+  --container-content:720px; --container-app:1080px; --container-wide:1320px;
+  --duration-fast:100ms; --duration-base:200ms; --duration-slow:350ms; --duration-hero:600ms;
+  --ease-standard:cubic-bezier(0.2,0,0,1); --ease-enter:cubic-bezier(0,0,0.2,1); --ease-exit:cubic-bezier(0.4,0,1,1);
+  --transition: all var(--duration-base) var(--ease-standard);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+[data-theme="light"]{
+  color-scheme: light;
+  --bg:#edf3ff; --surface:#ffffff; --surface-high:#f8fbff; --border:#c8d8f0; --text:#060e1e;
+  --muted:#4a6898; --muted-text:#4a6898;
+  --accent:#003366; --accent-text:#002855; --accent-dim:#d0dff5; --link:#003366;
+  --error-text:#c01038; --warning-text:#b45309; --success-text:#047857; --carmine-text:#9b1c1c;
+  --disabled-bg:#c8d8f0; --disabled-text:#4a6898;
+  --shadow-raised:0 1px 3px rgba(0,0,0,0.08);
+  --shadow-card:  0 2px 8px rgba(0,0,0,0.10), 0 10px 26px rgba(0,0,0,0.08);
+  --shadow-hover: 0 6px 18px rgba(0,0,0,0.14), 0 16px 40px rgba(0,0,0,0.12);
+  --shadow-overlay:0 8px 24px rgba(0,0,0,0.18), 0 24px 64px rgba(0,0,0,0.14);
+  --scrim:rgba(6,14,30,0.35);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]):not([data-theme="light"]){
+    color-scheme: light;
+    --bg:#edf3ff; --surface:#ffffff; --surface-high:#f8fbff; --border:#c8d8f0; --text:#060e1e;
+    --muted:#4a6898; --muted-text:#4a6898;
+    --accent:#003366; --accent-text:#002855; --accent-dim:#d0dff5; --link:#003366;
+    --error-text:#c01038; --warning-text:#b45309; --success-text:#047857; --carmine-text:#9b1c1c;
+    --shadow-raised:0 1px 3px rgba(0,0,0,0.08);
+    --shadow-card:  0 2px 8px rgba(0,0,0,0.10), 0 10px 26px rgba(0,0,0,0.08);
+    --shadow-hover: 0 6px 18px rgba(0,0,0,0.14), 0 16px 40px rgba(0,0,0,0.12);
+    --shadow-overlay:0 8px 24px rgba(0,0,0,0.18), 0 24px 64px rgba(0,0,0,0.14);
+    --scrim:rgba(6,14,30,0.35);
+  }
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:14px;line-height:1.4;margin:0;-webkit-font-smoothing:antialiased;transition:var(--transition)}
+h1,h2,h3,h4,h5{font-family:var(--font-serif);margin:0}
+h1{font-size:32px;font-weight:700;letter-spacing:-0.02em;line-height:1.1}
+h2{font-size:22px;font-weight:600;letter-spacing:-0.01em;line-height:1.2}
+h3{font-size:18px;font-weight:500;line-height:1.3}
+h4{font-size:16px;font-weight:500;letter-spacing:0.01em;line-height:1.3}
+a{color:var(--link);text-decoration:none}
+.mono,.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted-text)}
+.tag{font-family:var(--font-serif);font-size:11px;font-weight:400;letter-spacing:0.22em;text-transform:uppercase;line-height:1}
+.caption{font-size:11px;letter-spacing:0.02em;color:var(--muted-text)}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#1a4060;border-radius:2px}
+[data-theme="light"] ::-webkit-scrollbar-thumb{background:#c8d8f0}
+
+.btn{font-family:var(--font-ui);font-size:14px;font-weight:500;padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);border:1px solid transparent;cursor:pointer;transition:var(--transition);display:inline-flex;align-items:center;gap:var(--space-2)}
+.btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{box-shadow:var(--shadow-hover);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface-high);border-color:var(--accent)}
+.btn-danger{background:transparent;color:var(--error-text);border-color:var(--error)}
+.btn-danger:hover{background:var(--error-dim)}
+.btn:disabled{background:var(--disabled-bg);color:var(--disabled-text);opacity:.65;border-color:transparent;cursor:not-allowed;box-shadow:none;transform:none}
+.icon-btn{background:transparent;border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:var(--radius-md);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:var(--transition)}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent-text)}
+.icon-btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+@media (pointer:coarse){.icon-btn,.pager button{min-width:44px;min-height:44px}}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-6);box-shadow:var(--shadow-card)}
+.card p{color:var(--muted-text)}
+.statcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-4);box-shadow:var(--shadow-card)}
+.statcard .l{font-size:11px;color:var(--muted-text);display:block;margin-bottom:var(--space-2)}
+.statcard .n{font-size:28px;font-weight:600;letter-spacing:-0.02em;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.statcard .sub{font-size:12px;color:var(--muted-text);margin-top:2px}
+
+.pill{font-family:var(--font-serif);font-size:11px;letter-spacing:0.22em;text-transform:uppercase;padding:3px 9px;border-radius:var(--radius-full);font-weight:400}
+.pill-ocean{background:var(--accent-dim);color:var(--accent-text)}
+.pill-success{background:var(--success-dim);color:var(--success-text)}
+.pill-warning{background:var(--warning-dim);color:var(--warning-text)}
+.pill-error{background:var(--error-dim);color:var(--error-text)}
+.pill-neutral{background:var(--surface-high);color:var(--muted-text)}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:var(--radius-full);background:var(--accent);color:#fff;font-family:var(--font-mono);font-size:11px;font-variant-numeric:tabular-nums}
+
+.alert{border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);display:flex;align-items:center;gap:var(--space-3);border:1px solid transparent;font-size:13px}
+.alert.ok{background:var(--success-dim);border-color:color-mix(in srgb,var(--success) 35%,transparent);color:var(--success-text)}
+.alert.warn{background:var(--warning-dim);border-color:color-mix(in srgb,var(--warning) 35%,transparent);color:var(--warning-text)}
+.alert.err{background:var(--error-dim);border-color:color-mix(in srgb,var(--error) 35%,transparent);color:var(--error-text)}
+.toast{position:fixed;bottom:var(--space-6);left:50%;transform:translateX(-50%);z-index:var(--z-toast);background:var(--surface-high);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-overlay);padding:var(--space-3) var(--space-4);font-size:13px;display:flex;align-items:center;gap:var(--space-3);animation:eds-rise var(--duration-slow) var(--ease-enter) both}
+.toast.ok{border-left:2px solid var(--success)} .toast.warn{border-left:2px solid var(--warning)} .toast.err{border-left:2px solid var(--error)}
+
+.navlink{color:var(--muted-text);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);cursor:pointer;transition:var(--transition);font-size:14px}
+.crumbs{display:flex;align-items:center;gap:var(--space-2);font-size:12px;color:var(--muted-text)}
+.tabs{display:flex;gap:var(--space-1);border-bottom:1px solid var(--border);margin-bottom:var(--space-6);overflow-x:auto}
+.tab{padding:var(--space-2) var(--space-3);font-size:14px;color:var(--muted-text);cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:var(--transition);font-family:var(--font-ui);white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent-text);border-bottom-color:var(--accent)}
+
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-family:var(--font-serif);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted-text);font-weight:400;text-align:left;padding:8px 6px;border-bottom:1px solid var(--border)}
+table.t td{font-size:13px;padding:8px 6px;border-bottom:1px solid var(--border)}
+table.t td.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+table.t tbody tr:hover{background:var(--surface-high)}
+
+.field{display:flex;flex-direction:column;gap:var(--space-1)}
+.field label{font-size:12px;color:var(--muted-text)}
+.input,.select,.textarea{font-family:var(--font-ui);font-size:14px;color:var(--text);background:var(--surface-high);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);transition:var(--transition);width:100%}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus-ring)}
+.input::placeholder,.textarea::placeholder{color:var(--muted-text)}
+.input.invalid,.select.invalid{border-color:var(--error)}
+.field .error-msg{font-size:12px;color:var(--error-text)}
+.check{display:inline-flex;align-items:center;gap:var(--space-2);font-size:14px;cursor:pointer}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:var(--z-scrim);animation:eds-fade var(--duration-base) var(--ease-enter) both}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:var(--z-modal);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-overlay);padding:var(--space-6);width:calc(100% - 48px);max-width:560px;max-height:calc(100vh - 64px);overflow-y:auto;animation:eds-scale var(--duration-base) var(--ease-enter) both}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-4)}
+
+.avatar{width:32px;height:32px;border-radius:var(--radius-full);background:var(--accent-dim);color:var(--accent-text);font-family:var(--font-serif);font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.empty{text-align:center;padding:var(--space-12) var(--space-6);color:var(--muted-text)}
+.empty .tag{display:block;margin-bottom:var(--space-3)}
+
+@keyframes eds-fade{from{opacity:0}}
+@keyframes eds-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes eds-scale{from{opacity:0;transform:scale(.98)}}
+.fade-in{animation:eds-fade var(--duration-base) var(--ease-enter) both}
+.rise-in{animation:eds-rise var(--duration-slow) var(--ease-enter) both}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  .btn-primary:hover{transform:none}
+}
+
+/* ============================================================
+   MAT ELO — app-specific
+   ============================================================ */
+.app{max-width:var(--container-app);margin:0 auto;padding:var(--space-6) var(--space-4) var(--space-12)}
+.app-header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-6);flex-wrap:wrap}
+.app-header p{margin:4px 0 0;color:var(--muted-text);font-size:13px}
+.header-actions{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--space-4)}
+.insights-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4);margin-bottom:var(--space-6)}
+@media (max-width:1024px){.insights-grid{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}.insights-grid{grid-template-columns:1fr 1fr}}
+.rank{font-family:var(--font-mono);color:var(--muted-text);display:inline-block;width:22px}
+.player-name-cell{display:flex;align-items:center;gap:var(--space-2);cursor:pointer}
+.player-name-cell:hover .pname{color:var(--accent-text)}
+.pname{transition:var(--transition)}
+.delta-pos{color:var(--success-text)}
+.delta-neg{color:var(--error-text)}
+.icon{width:16px;height:16px}
+.icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+@media (max-width:640px){.form-row{grid-template-columns:1fr}}
+.result-picker{display:flex;gap:var(--space-2)}
+.result-opt{flex:1;text-align:center;padding:var(--space-3) var(--space-2);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:var(--transition);font-size:13px;background:var(--surface)}
+.result-opt:hover{border-color:var(--accent)}
+.result-opt.selected{border-color:var(--accent);background:var(--accent-dim);color:var(--accent-text)}
+.preview-box{margin-top:var(--space-4);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-high)}
+.preview-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.preview-row:last-child{border-bottom:none}
+.chart-wrap{width:100%;overflow-x:auto}
+.hh-panel{margin-top:var(--space-4);border-top:1px solid var(--border);padding-top:var(--space-4)}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);gap:var(--space-3);flex-wrap:wrap}
+.sig{position:fixed;bottom:var(--space-3);left:var(--space-3);width:18px;height:18px;color:var(--text);opacity:.72;z-index:50;pointer-events:none}
+.row-actions{display:flex;gap:4px;justify-content:flex-end}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.stat-row{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-bottom:var(--space-4)}
+.stat-row .statcard{flex:1;min-width:110px}
+.filter-row{display:flex;gap:var(--space-3);margin-bottom:var(--space-4);flex-wrap:wrap;align-items:flex-end}
+.filter-row .field{min-width:160px}
+</style>
+</head>
+<body>
+<div class="app" id="app-root"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<svg class="sig" viewBox="0 0 889 658" fill="currentColor" aria-hidden="true">
+<path d="M36 658C27.3333 658 20.3333 657 15 655C9.66665 653.667 6.99998 651 6.99998 647C6.99998 639 18 633 40 629C65.3333 624.333 83 616.667 95 606C107 595.333 113 578 113 554V104C113 80 108 63 98 53C88.6667 43 58.3333 35.6667 33 31C21.6667 29 13.3333 26.3334 8 23C2.66667 19.6667 0 15.6667 0 11C0 7.00005 2.66667 4.33338 8 3.00002C13.3333 1.00001 20.3333 0 29 0C54.3333 0 88.6667 0.333349 106 1.00005C124 1.6667 141.333 2.33336 158 3.00002C175.333 3.00002 195.667 3.00002 219 3.00002C241 3.00002 264 3.00002 288 3.00002C312.667 2.33336 382.333 5.00005 403 5.00005C425.667 4.3334 444.667 4.00007 460 4.00007C476 3.33337 485.333 3.00002 488 3.00002C491.333 3.00002 495 3.6667 499 5.00005C503 6.33337 505.333 8.66669 506 12C509.333 30.6667 512.667 49.3334 516 68.0001C519.333 86.0001 521 101.667 521 115C521 121 519.333 125 516 127C513.333 129 510.333 130 507 130C503.667 130 501.333 129.333 500 128C498.667 126 497.333 123.333 496 120C492.667 108.667 489.333 98.0001 486 88.0001C482.667 77.3334 478.667 69.6667 474 65.0001C464.667 54.3334 454.333 47.3334 443 44C431.667 40 419.667 38 407 38L229 35C223.667 35 216.333 38 207 44C197.667 50 193 57.6667 193 67V306.499C193 312.499 194.667 317.833 198 322.499C202 326.499 206.333 328.499 211 328.499L288 327.299C307.333 327.299 310.167 327.967 317.5 321.3C324.833 313.967 330.333 296.967 335 278.3C339 263.633 342 256.3 350 256.3C352.667 256.3 355.333 257.633 358 260.3C361.333 262.967 363 266.967 363 272.3C363 274.967 362.667 280.967 362 290.3C362 299.633 361.667 309.3 361 319.3C360.333 329.3 360 336.967 360 342.3C360 348.967 360 357.967 360 369.3C360.667 379.967 361 390.3 361 400.3C361.667 410.3 362 416.633 362 419.3C362 423.967 361.333 427.967 360 431.3C359.333 434.633 357 436.3 353 436.3C343 436.3 338.333 425.633 333 404.3C329 388.967 324.167 376.633 317.5 369.3C310.833 361.967 308.333 359.299 295 359.299L227 360.499C215.667 360.499 207 362.166 201 365.499C195.667 368.166 193 375.166 193 386.499V551C193 576.333 198.333 594 209 604C219.667 613.333 236.333 618 259 618H333C354.333 618 392.602 614 406.602 612C421.268 609.333 431.935 610.667 442.602 604C453.268 596.667 462.602 587 470.602 575C479.268 563 488.935 547 499.602 527C501.602 523 503.935 519.667 506.602 517C509.268 514.333 512.268 513.333 515.602 514C518.935 514.667 521.602 516.333 523.602 519C525.602 521 526.602 524 526.602 528C526.602 534 524.935 544.667 521.602 560C518.268 574.667 513.935 590 508.602 606C503.935 622 499.602 634.667 495.602 644C493.101 648.5 494.101 647.167 492.101 650.5C490.101 653.833 487.602 655 483.602 655C451.602 655 421.935 654.667 394.602 654C367.268 653.333 320.667 655.667 296 655C271.333 654.333 247 653.667 223 653C199.667 652.333 175.333 652 150 652C135.333 652 122.667 652.333 112 653C101.333 654.333 91.3333 655.333 80 656C68.6667 657.333 54 658 36 658Z"/>
+<path d="M639.301 520.5C634.967 520.5 631.467 520 628.801 519C626.134 518.333 624.801 517 624.801 515C624.801 511 630.301 508 641.301 506C653.967 503.667 663.634 499.833 670.301 494.5C676.967 489.167 680.301 480.5 680.301 468.5V243.5C680.301 231.5 677.801 222.667 672.801 217C667.801 211.334 659.134 208 646.801 207C641.134 206.334 636.967 205.167 634.301 203.5C631.634 201.5 630.301 199.334 630.301 197C630.301 195 631.634 193.667 634.301 193C636.967 192 640.467 191.5 644.801 191.5C653.801 191.5 660.801 191.5 665.801 191.5C670.801 191.5 675.467 191.667 679.801 192C684.467 192 690.134 192 696.801 192C703.134 192 708.634 191.834 713.301 191.5C717.967 190.834 723.134 190.334 728.801 190C734.801 189.667 742.634 189.5 752.301 189.5C791.301 189.5 820.301 195.167 839.301 206.5C858.634 217.5 868.301 236.667 868.301 264C868.301 275.334 866.301 285.334 862.301 294C858.634 302.334 854.967 308.334 851.301 312C845.967 317.334 841.134 321.5 836.801 324.5C832.467 327.167 826.134 330.167 817.801 333.5C816.467 333.833 815.801 334.667 815.801 336C815.801 337 816.467 337.833 817.801 338.5C825.467 340.833 833.301 343.833 841.301 347.5C849.634 351.167 857.301 356 864.301 362C871.634 367.667 877.467 375.333 881.801 385C886.467 394.333 888.801 406.333 888.801 421C888.801 439.333 885.801 453.833 879.801 464.5C874.134 475.167 867.301 483.333 859.301 489C851.301 494.667 843.801 499.333 836.801 503C826.467 508.333 814.467 512.5 800.801 515.5C787.134 518.5 770.801 520 751.801 520C747.467 520 740.967 519.667 732.301 519C723.634 518.333 714.301 518 704.301 518C695.634 518 688.301 518.167 682.301 518.5C676.301 518.833 669.967 519.167 663.301 519.5C656.967 520.167 648.967 520.5 639.301 520.5ZM758.801 499.5C773.467 499.5 787.134 496.167 799.801 489.5C812.467 482.833 822.634 473.833 830.301 462.5C837.967 450.833 841.801 437.833 841.801 423.5C841.801 410.5 839.634 399.833 835.301 391.5C830.967 382.833 825.967 375.833 820.301 370.5C814.634 365.167 809.467 361.333 804.801 359C800.467 356.333 793.634 353.667 784.301 351C774.967 348 762.801 346.5 747.801 346.5C737.134 346.5 729.634 348.667 725.301 353C721.301 357.333 719.301 361.167 719.301 364.5V464C719.301 478 722.634 487.5 729.301 492.5C736.301 497.167 746.134 499.5 758.801 499.5ZM742.301 332.5C751.301 332.5 760.967 331.5 771.301 329.5C781.967 327.5 792.467 323.667 802.801 318C806.467 316 811.134 311.167 816.801 303.5C822.467 295.834 825.301 284.834 825.301 270.5C825.301 260.834 823.467 251 819.801 241C816.134 230.667 809.134 222 798.801 215C788.467 208 772.967 204.5 752.301 204.5C738.634 204.5 729.634 206.334 725.301 210C721.301 213.667 719.301 219.334 719.301 227V314C719.301 322.667 722.134 328 727.801 330C733.467 331.667 738.301 332.5 742.301 332.5Z"/>
+<path d="M507.6 481C504.933 481 498.933 480.733 489.6 480.2C480.533 479.667 470 479.133 458 478.6C446.267 478.333 435.067 478.2 424.4 478.2C419.067 478.2 414.533 478.333 410.8 478.6C407.333 478.867 403.467 479.133 399.2 479.4C395.2 479.933 389.6 480.2 382.4 480.2C378.933 480.2 376.133 479.8 374 479C371.867 478.2 368.8 476.867 368.8 475C368.8 472.867 371.867 471.533 374 471C376.133 470.2 379.467 469.4 384 468.6C394.133 466.733 401.067 463.667 404.8 459.4C408.8 455.133 410.8 448.2 410.8 438.6V258.6C410.8 249 408.8 242.2 404.8 238.2C401.067 234.2 394.133 231.267 384 229.4C379.467 228.6 376.133 227.8 374 227C371.867 225.933 368.8 224.333 368.8 222.2C368.8 220.333 371.867 219 374 218.2C376.133 217.4 378.933 217 382.4 217C389.333 217 394.8 217.133 398.8 217.4C403.067 217.4 407.2 217.533 411.2 217.8C415.2 217.8 420.4 217.8 426.8 217.8C431.067 217.8 436.4 217.667 442.8 217.4C449.467 217.133 456.267 216.733 463.2 216.2C470.4 215.667 476.8 215.267 482.4 215C488.267 214.733 492.533 214.6 495.2 214.6C522.4 214.6 540.6 217.933 559.8 224.6C579 231 594.6 240.067 606.6 251.8C618.6 263.267 627.4 276.733 633 292.2C638.867 307.4 641.8 323.8 641.8 341.4C641.8 360.6 638.2 378.6 631 395.4C623.8 412.2 613.8 427.133 601 440.2C588.2 453 573.4 463 556.6 470.2C539.8 477.4 526.8 481 507.6 481ZM502.8 465C523.6 465 542 461.933 558 451.8C574 441.667 586.4 427.667 595.2 409.8C604.267 391.933 608.8 371.4 608.8 348.2C608.8 329 605.6 311.933 599.2 297C592.8 281.8 584.267 269.133 573.6 259C562.933 248.6 550.933 240.733 537.6 235.4C524.267 229.8 510.8 229 497.2 229C485.733 229 475.867 229.4 467.6 230.2C459.6 230.733 453.467 230.733 449.2 234.2C444.933 237.667 442.8 243.4 442.8 251.4V429.8C442.8 440.467 445.733 448.467 451.6 453.8C457.467 459.133 464.933 460.733 474 462.6C483.333 464.2 492.933 465 502.8 465Z"/>
+</svg>
+<script>
+/* ============================================================
+   MAT ELO — jiu-jitsu rating tracker
+   Single-file, offline-first. All data lives in localStorage.
+   Ratings are never stored — they are always recomputed from
+   the roll (match) log, so editing history stays consistent.
+   ============================================================ */
+
+const STORAGE_KEY = 'matElo.v1';
+
+const BELTS = ['White', 'Blue', 'Purple', 'Brown', 'Black'];
+const SUBMISSIONS = ['Armbar','Triangle choke','Rear naked choke','Guillotine','Kimura','Americana',
+  'Omoplata','Ezekiel choke','Bow and arrow choke','D\'Arce choke','Anaconda choke','Loop choke',
+  'Heel hook','Kneebar','Toe hold','Other'];
+const METHODS = ['Submission','Points','Advantages','Referee decision','Other'];
+const INACTIVE_DAYS = 60;
+
+function uid(prefix){ return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayISO(){ const d = new Date(); return d.toISOString().slice(0,10); }
+function fmtDateDMY(iso){
+  if(!iso) return '—';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------------- default state ---------------- */
+function defaultState(){
+  return {
+    players: [],
+    matches: [],
+    settings: {
+      startRating: 1000,
+      kProvisional: 40,
+      kStandard: 20,
+      provisionalThreshold: 10,
+      theme: 'auto' // 'auto' | 'dark' | 'light'
+    }
+  };
+}
+
+let state = loadState();
+let ui = { tab: 'leaderboard', modal: null, modalData: null, hhOpponent: {}, historyFilter: '', historyPlayer: '' };
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const d = defaultState();
+    return {
+      players: Array.isArray(parsed.players) ? parsed.players : [],
+      matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+      settings: Object.assign(d.settings, parsed.settings || {})
+    };
+  }catch(e){
+    console.error('Could not read saved data, starting fresh.', e);
+    return defaultState();
+  }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* ---------------- Elo engine ----------------
+   Ratings are derived, never persisted. computeStats() replays
+   every match in chronological order and returns:
+   - stats: { [playerId]: {rating, wins, losses, draws, played, peak, streak, streakType, lastDate, history:[{date,rating}]} }
+   - enriched: matches sorted ascending with before/after ratings, expected win%, and deltas attached
+================================================== */
+function computeStats(){
+  const { players, matches, settings } = state;
+  const stats = {};
+  players.forEach(p => {
+    const start = (p.initialRating !== null && p.initialRating !== undefined && p.initialRating !== '')
+      ? Number(p.initialRating) : settings.startRating;
+    stats[p.id] = {
+      rating: start, wins: 0, losses: 0, draws: 0, played: 0,
+      peak: start, streak: 0, streakType: null, lastDate: null,
+      history: [{ date: null, rating: start, matchId: null }]
+    };
+  });
+
+  const sorted = [...matches].sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return (a.createdAt || 0) - (b.createdAt || 0);
+  });
+
+  function bump(stat, outcome){
+    if (outcome === 'D') { stat.streak = 0; stat.streakType = null; return; }
+    if (stat.streakType === outcome) stat.streak++;
+    else { stat.streak = 1; stat.streakType = outcome; }
+  }
+
+  const enriched = [];
+  sorted.forEach(m => {
+    const A = stats[m.playerA], B = stats[m.playerB];
+    if (!A || !B) { enriched.push({ ...m, orphan: true }); return; }
+    const Ra = A.rating, Rb = B.rating;
+    const Ea = 1 / (1 + Math.pow(10, (Rb - Ra) / 400));
+    const Eb = 1 - Ea;
+    let Sa;
+    if (m.result === 'A') Sa = 1;
+    else if (m.result === 'B') Sa = 0;
+    else Sa = 0.5;
+    const Sb = 1 - Sa;
+    const Ka = A.played < settings.provisionalThreshold ? settings.kProvisional : settings.kStandard;
+    const Kb = B.played < settings.provisionalThreshold ? settings.kProvisional : settings.kStandard;
+    const newRa = Math.round(Ra + Ka * (Sa - Ea));
+    const newRb = Math.round(Rb + Kb * (Sb - Eb));
+
+    A.rating = newRa; B.rating = newRb;
+    A.played++; B.played++;
+    if (m.result === 'A') { A.wins++; B.losses++; } else if (m.result === 'B') { B.wins++; A.losses++; } else { A.draws++; B.draws++; }
+    A.peak = Math.max(A.peak, newRa); B.peak = Math.max(B.peak, newRb);
+    A.lastDate = m.date; B.lastDate = m.date;
+    A.history.push({ date: m.date, rating: newRa, matchId: m.id });
+    B.history.push({ date: m.date, rating: newRb, matchId: m.id });
+    bump(A, m.result === 'A' ? 'W' : m.result === 'B' ? 'L' : 'D');
+    bump(B, m.result === 'B' ? 'W' : m.result === 'A' ? 'L' : 'D');
+
+    enriched.push({
+      ...m,
+      ratingA_before: Ra, ratingB_before: Rb,
+      ratingA_after: newRa, ratingB_after: newRb,
+      deltaA: newRa - Ra, deltaB: newRb - Rb,
+      expectedA: Ea, expectedB: Eb
+    });
+  });
+
+  return { stats, enriched, enrichedDesc: [...enriched].reverse() };
+}
+
+/* Preview an outcome without mutating state — used by the log-roll form */
+function previewMatch(playerAId, playerBId){
+  const { stats } = computeStats();
+  const A = stats[playerAId], B = stats[playerBId];
+  if (!A || !B) return null;
+  const Ra = A.rating, Rb = B.rating;
+  const Ea = 1 / (1 + Math.pow(10, (Rb - Ra) / 400));
+  const Eb = 1 - Ea;
+  const Ka = A.played < state.settings.provisionalThreshold ? state.settings.kProvisional : state.settings.kStandard;
+  const Kb = B.played < state.settings.provisionalThreshold ? state.settings.kProvisional : state.settings.kStandard;
+  const scenario = (Sa) => {
+    const Sb = 1 - Sa;
+    return {
+      newRa: Math.round(Ra + Ka * (Sa - Ea)),
+      newRb: Math.round(Rb + Kb * (Sb - Eb))
+    };
+  };
+  return {
+    Ra, Rb, Ea, Eb,
+    winA: scenario(1), winB: scenario(0), draw: scenario(0.5)
+  };
+}
+
+function playerById(id){ return state.players.find(p => p.id === id); }
+function activePlayers(){ return state.players.filter(p => p.active !== false); }
+function isProvisional(stat){ return stat.played < state.settings.provisionalThreshold; }
+function isInactive(stat){
+  if (!stat.lastDate) return false;
+  const days = (Date.now() - new Date(stat.lastDate).getTime()) / 86400000;
+  return days > INACTIVE_DAYS;
+}
+
+/* ---------------- rendering ---------------- */
+function applyTheme(){
+  const t = state.settings.theme;
+  if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+  else document.documentElement.removeAttribute('data-theme');
+}
+
+function render(){
+  applyTheme();
+  const root = document.getElementById('app-root');
+  root.innerHTML = `
+    ${renderHeader()}
+    ${renderTabs()}
+    <div class="tab-panel ${ui.tab==='leaderboard'?'active':''}">${renderLeaderboard()}</div>
+    <div class="tab-panel ${ui.tab==='log'?'active':''}">${renderLogRoll()}</div>
+    <div class="tab-panel ${ui.tab==='roster'?'active':''}">${renderRoster()}</div>
+    <div class="tab-panel ${ui.tab==='history'?'active':''}">${renderHistory()}</div>
+    <div class="tab-panel ${ui.tab==='settings'?'active':''}">${renderSettings()}</div>
+  `;
+  renderModal();
+  if (ui.tab === 'log') bindLogRollForm();
+  if (ui.tab === 'settings') bindSettingsForm();
+}
+
+function renderHeader(){
+  return `
+  <div class="app-header">
+    <div>
+      <h1>Mat Elo</h1>
+      <p>A rating tracker for the rolls on your mat.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="cycleTheme()" aria-label="Change theme">${iconTheme()} ${themeLabel()}</button>
+      <button class="btn btn-primary" onclick="openPlayerModal()">${iconPlus()} Add roller</button>
+    </div>
+  </div>`;
+}
+
+function themeLabel(){
+  const t = state.settings.theme;
+  return t === 'dark' ? 'Dark' : t === 'light' ? 'Light' : 'Auto';
+}
+function cycleTheme(){
+  const order = ['auto','dark','light'];
+  const i = order.indexOf(state.settings.theme);
+  state.settings.theme = order[(i+1) % order.length];
+  saveState(); render();
+}
+
+function renderTabs(){
+  const tabs = [
+    ['leaderboard','Leaderboard'],
+    ['log','Log a roll'],
+    ['roster','Roster'],
+    ['history','History'],
+    ['settings','Settings']
+  ];
+  return `<div class="tabs">${tabs.map(([id,label]) =>
+    `<button class="tab ${ui.tab===id?'active':''}" onclick="setTab('${id}')">${label}</button>`
+  ).join('')}</div>`;
+}
+
+function setTab(id){ ui.tab = id; render(); }
+
+/* ---------- Leaderboard ---------- */
+function renderLeaderboard(){
+  const { stats, enriched } = computeStats();
+  const players = state.players;
+  if (players.length === 0){
+    return `<div class="empty rise-in"><span class="tag">No rollers yet</span><p>Add your first roller to start tracking ratings.</p>
+      <button class="btn btn-primary" onclick="openPlayerModal()">${iconPlus()} Add roller</button></div>`;
+  }
+
+  const ranked = [...players].map(p => ({ p, s: stats[p.id] }))
+    .filter(x => x.s)
+    .sort((a,b) => b.s.rating - a.s.rating);
+
+  // Insights
+  const totalRolls = state.matches.length;
+  const mostActive = [...players].map(p => stats[p.id]).filter(Boolean).sort((a,b)=>b.played-a.played)[0];
+  const mostActiveP = players.find(p => stats[p.id] === mostActive);
+  const wins = enriched.filter(m => !m.orphan && m.result !== 'D');
+  let upset = null;
+  wins.forEach(m => {
+    const winnerExp = m.result === 'A' ? m.expectedA : m.expectedB;
+    if (winnerExp < 0.35 && (!upset || winnerExp < upset.exp)) upset = { m, exp: winnerExp };
+  });
+  let longest = null;
+  players.forEach(p => {
+    const s = stats[p.id];
+    if (s && s.streakType === 'W' && (!longest || s.streak > longest.streak)) longest = { p, streak: s.streak };
+  });
+
+  const insightsHtml = `
+    <div class="insights-grid stagger">
+      <div class="statcard"><span class="l">Rollers tracked</span><span class="n">${players.length}</span></div>
+      <div class="statcard"><span class="l">Rolls logged</span><span class="n">${totalRolls}</span></div>
+      <div class="statcard"><span class="l">Most active</span><span class="n" style="font-size:18px">${mostActiveP ? escapeHtml(mostActiveP.name) : '—'}</span><span class="sub">${mostActive ? mostActive.played + ' rolls' : ''}</span></div>
+      <div class="statcard"><span class="l">Current win streak</span><span class="n" style="font-size:18px">${longest ? escapeHtml(longest.p.name) : '—'}</span><span class="sub">${longest ? longest.streak + ' in a row' : ''}</span></div>
+    </div>
+    ${upset ? `<div class="alert ok" style="margin-bottom:var(--space-6)">${iconSpark()} <span><strong>Biggest upset:</strong> ${escapeHtml(playerById(upset.m.result==='A'?upset.m.playerA:upset.m.playerB)?.name)} beat ${escapeHtml(playerById(upset.m.result==='A'?upset.m.playerB:upset.m.playerA)?.name)} with only a ${(upset.exp*100).toFixed(0)}% expected chance, on ${fmtDateDMY(upset.m.date)}.</span></div>` : ''}
+  `;
+
+  const rows = ranked.map((x, i) => {
+    const { p, s } = x;
+    const record = `${s.wins}-${s.losses}-${s.draws}`;
+    const tags = [];
+    if (isProvisional(s)) tags.push('<span class="pill pill-neutral">Provisional</span>');
+    if (p.active === false) tags.push('<span class="pill pill-neutral">Archived</span>');
+    else if (isInactive(s)) tags.push('<span class="pill pill-warning">Inactive</span>');
+    const streakLabel = s.streakType === 'W' ? `<span class="delta-pos">W${s.streak}</span>` : s.streakType === 'L' ? `<span class="delta-neg">L${s.streak}</span>` : '—';
+    return `
+    <tr>
+      <td class="mono rank">${i+1}</td>
+      <td>
+        <div class="player-name-cell" onclick="openPlayerDetail('${p.id}')">
+          <span class="avatar">${escapeHtml(initials(p.name))}</span>
+          <div>
+            <div class="pname">${escapeHtml(p.name)}</div>
+            <div class="caption">${p.belt || 'White'}${p.stripes ? ' · ' + p.stripes + ' stripe' + (p.stripes>1?'s':'') : ''} ${tags.join(' ')}</div>
+          </div>
+        </div>
+      </td>
+      <td class="n">${s.rating}</td>
+      <td class="n">${record}</td>
+      <td class="n">${s.played}</td>
+      <td class="n">${streakLabel}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+    ${insightsHtml}
+    <div class="card">
+      <table class="t">
+        <thead><tr><th>#</th><th>Roller</th><th class="n">Rating</th><th class="n">W-L-D</th><th class="n">Rolls</th><th class="n">Streak</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function initials(name){
+  return (name || '?').trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase();
+}
+
+/* ---------- Log a roll ---------- */
+function renderLogRoll(){
+  const players = activePlayers();
+  if (players.length < 2){
+    return `<div class="empty rise-in"><span class="tag">Need two rollers</span><p>Add at least two active rollers before logging a roll.</p>
+      <button class="btn btn-primary" onclick="openPlayerModal()">${iconPlus()} Add roller</button></div>`;
+  }
+  const opts = players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+  const { enrichedDesc } = computeStats();
+  const recent = enrichedDesc.slice(0,5);
+
+  return `
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="margin-bottom:var(--space-4)">Log a roll</h3>
+      <form id="log-form">
+        <div class="form-row">
+          <div class="field">
+            <label for="lf-date">Date</label>
+            <input class="input" type="date" id="lf-date" value="${todayISO()}" required>
+          </div>
+          <div class="field"></div>
+        </div>
+        <div class="form-row" style="margin-top:var(--space-4)">
+          <div class="field">
+            <label for="lf-a">Roller A</label>
+            <select class="select" id="lf-a" required>${opts}</select>
+          </div>
+          <div class="field">
+            <label for="lf-b">Roller B</label>
+            <select class="select" id="lf-b" required>${opts}</select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:var(--space-4)">
+          <label>Result</label>
+          <div class="result-picker" id="lf-result-picker">
+            <div class="result-opt" data-value="A" onclick="selectResult('A')">Roller A wins</div>
+            <div class="result-opt" data-value="D" onclick="selectResult('D')">Draw</div>
+            <div class="result-opt" data-value="B" onclick="selectResult('B')">Roller B wins</div>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:var(--space-4)">
+          <div class="field">
+            <label for="lf-method">Method</label>
+            <select class="select" id="lf-method">
+              <option value="">—</option>
+              ${METHODS.map(m => `<option value="${m}">${m}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field" id="lf-submission-wrap" style="display:none">
+            <label for="lf-submission">Submission</label>
+            <input class="input" list="submission-list" id="lf-submission" placeholder="e.g. Triangle choke">
+            <datalist id="submission-list">${SUBMISSIONS.map(s => `<option value="${s}">`).join('')}</datalist>
+          </div>
+        </div>
+        <div class="field" style="margin-top:var(--space-4)">
+          <label for="lf-notes">Notes (optional)</label>
+          <input class="input" id="lf-notes" placeholder="Context worth remembering">
+        </div>
+        <div id="lf-error"></div>
+        <div id="lf-preview"></div>
+        <div style="margin-top:var(--space-4)">
+          <button type="submit" class="btn btn-primary">${iconCheck()} Save roll</button>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:var(--space-4)">Recent rolls</h3>
+      ${recent.length === 0 ? `<p class="muted">No rolls logged yet.</p>` : `
+      <table class="t">
+        <thead><tr><th>Date</th><th>Roll</th><th class="n">Δ</th><th></th></tr></thead>
+        <tbody>${recent.map(m => renderRecentRow(m)).join('')}</tbody>
+      </table>`}
+    </div>
+  </div>`;
+}
+
+function renderRecentRow(m){
+  const A = playerById(m.playerA), B = playerById(m.playerB);
+  if (!A || !B) return '';
+  const winner = m.result === 'A' ? A : m.result === 'B' ? B : null;
+  const label = winner ? `${escapeHtml(winner.name)} def. ${escapeHtml((m.result==='A'?B:A).name)}` : `${escapeHtml(A.name)} drew ${escapeHtml(B.name)}`;
+  return `<tr>
+    <td class="caption">${fmtDateDMY(m.date)}</td>
+    <td>${label}</td>
+    <td class="n ${m.deltaA>=0?'delta-pos':'delta-neg'}">${m.deltaA>=0?'+':''}${m.deltaA}</td>
+    <td class="row-actions">
+      <button class="icon-btn" aria-label="Delete roll" onclick="confirmDeleteMatch('${m.id}')">${iconTrash()}</button>
+    </td>
+  </tr>`;
+}
+
+let selectedResult = null;
+function selectResult(val){
+  selectedResult = val;
+  document.querySelectorAll('#lf-result-picker .result-opt').forEach(el => {
+    el.classList.toggle('selected', el.dataset.value === val);
+  });
+  updateLogPreview();
+}
+
+function bindLogRollForm(){
+  selectedResult = null;
+  const form = document.getElementById('log-form');
+  if (!form) return;
+  const aSel = document.getElementById('lf-a'), bSel = document.getElementById('lf-b');
+  const methodSel = document.getElementById('lf-method');
+  if (bSel && bSel.options.length > 1) bSel.selectedIndex = 1;
+  aSel.addEventListener('change', updateLogPreview);
+  bSel.addEventListener('change', updateLogPreview);
+  methodSel.addEventListener('change', () => {
+    document.getElementById('lf-submission-wrap').style.display = methodSel.value === 'Submission' ? 'flex' : 'none';
+  });
+  form.addEventListener('submit', onLogRollSubmit);
+  updateLogPreview();
+}
+
+function updateLogPreview(){
+  const aSel = document.getElementById('lf-a'), bSel = document.getElementById('lf-b');
+  const preview = document.getElementById('lf-preview');
+  const err = document.getElementById('lf-error');
+  if (!aSel || !bSel) return;
+  err.innerHTML = '';
+  if (aSel.value === bSel.value){
+    preview.innerHTML = '';
+    err.innerHTML = `<div class="alert warn" style="margin-top:var(--space-4)">${iconWarn()} Roller A and Roller B must be different people.</div>`;
+    return;
+  }
+  const p = previewMatch(aSel.value, bSel.value);
+  if (!p) { preview.innerHTML = ''; return; }
+  const A = playerById(aSel.value), B = playerById(bSel.value);
+  preview.innerHTML = `
+    <div class="preview-box">
+      <div class="preview-row"><span class="muted">Expected chance ${escapeHtml(A.name)} wins</span><span class="mono">${(p.Ea*100).toFixed(0)}%</span></div>
+      <div class="preview-row"><span class="muted">Expected chance ${escapeHtml(B.name)} wins</span><span class="mono">${(p.Eb*100).toFixed(0)}%</span></div>
+      <div class="preview-row"><span class="muted">If ${escapeHtml(A.name)} wins</span><span class="mono">${p.Ra}→${p.winA.newRa} / ${p.Rb}→${p.winA.newRb}</span></div>
+      <div class="preview-row"><span class="muted">If draw</span><span class="mono">${p.Ra}→${p.draw.newRa} / ${p.Rb}→${p.draw.newRb}</span></div>
+      <div class="preview-row"><span class="muted">If ${escapeHtml(B.name)} wins</span><span class="mono">${p.Ra}→${p.winB.newRa} / ${p.Rb}→${p.winB.newRb}</span></div>
+    </div>`;
+}
+
+function onLogRollSubmit(e){
+  e.preventDefault();
+  const aSel = document.getElementById('lf-a'), bSel = document.getElementById('lf-b');
+  const err = document.getElementById('lf-error');
+  if (aSel.value === bSel.value){
+    err.innerHTML = `<div class="alert err" style="margin-top:var(--space-4)">${iconWarn()} Choose two different rollers.</div>`;
+    return;
+  }
+  if (!selectedResult){
+    err.innerHTML = `<div class="alert err" style="margin-top:var(--space-4)">${iconWarn()} Select a result before saving.</div>`;
+    return;
+  }
+  const match = {
+    id: uid('m'),
+    date: document.getElementById('lf-date').value || todayISO(),
+    playerA: aSel.value,
+    playerB: bSel.value,
+    result: selectedResult,
+    method: document.getElementById('lf-method').value || '',
+    submission: document.getElementById('lf-submission').value || '',
+    notes: document.getElementById('lf-notes').value || '',
+    createdAt: Date.now()
+  };
+  state.matches.push(match);
+  saveState();
+  toast('Roll saved.', 'ok');
+  render();
+  setTab('log');
+}
+
+/* ---------- Roster ---------- */
+function renderRoster(){
+  const { stats } = computeStats();
+  const showArchived = ui.showArchived;
+  const players = state.players.filter(p => showArchived || p.active !== false);
+  const rows = players.map(p => {
+    const s = stats[p.id] || { rating: p.initialRating || state.settings.startRating, played: 0 };
+    const canDelete = s.played === 0;
+    return `<tr>
+      <td>${escapeHtml(p.name)}</td>
+      <td>${p.belt || 'White'}${p.stripes ? ' · ' + p.stripes : ''}</td>
+      <td class="n">${s.rating}</td>
+      <td class="n">${s.played}</td>
+      <td>${p.active === false ? '<span class="pill pill-neutral">Archived</span>' : '<span class="pill pill-success">Active</span>'}</td>
+      <td class="row-actions">
+        <button class="icon-btn" aria-label="Edit roller" onclick="openPlayerModal('${p.id}')">${iconEdit()}</button>
+        <button class="icon-btn" aria-label="${p.active === false ? 'Reactivate roller' : 'Archive roller'}" onclick="toggleArchive('${p.id}')">${p.active === false ? iconRestore() : iconArchive()}</button>
+        ${canDelete ? `<button class="icon-btn" aria-label="Delete roller" onclick="confirmDeletePlayer('${p.id}')">${iconTrash()}</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <div class="section-title">
+      <h3>Roster</h3>
+      <div class="header-actions">
+        <label class="check"><input type="checkbox" ${showArchived?'checked':''} onchange="toggleShowArchived(this.checked)"> Show archived</label>
+        <button class="btn btn-primary" onclick="openPlayerModal()">${iconPlus()} Add roller</button>
+      </div>
+    </div>
+    ${players.length === 0 ? `<div class="empty"><span class="tag">No rollers</span><p>Add someone to get started.</p></div>` : `
+    <div class="card">
+      <table class="t">
+        <thead><tr><th>Name</th><th>Belt</th><th class="n">Rating</th><th class="n">Rolls</th><th>Status</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`}
+  `;
+}
+function toggleShowArchived(v){ ui.showArchived = v; render(); }
+function toggleArchive(id){
+  const p = playerById(id);
+  if (!p) return;
+  p.active = p.active === false ? true : false;
+  saveState();
+  toast(p.active === false ? 'Roller archived.' : 'Roller reactivated.', 'ok');
+  render();
+}
+
+/* ---------- History ---------- */
+function getFilteredHistoryRows(){
+  const { enrichedDesc } = computeStats();
+  let rows = enrichedDesc.filter(m => !m.orphan);
+  if (ui.historyPlayer){
+    rows = rows.filter(m => m.playerA === ui.historyPlayer || m.playerB === ui.historyPlayer);
+  }
+  if (ui.historyFilter){
+    const f = ui.historyFilter.toLowerCase();
+    rows = rows.filter(m => {
+      const A = playerById(m.playerA), B = playerById(m.playerB);
+      return (A && A.name.toLowerCase().includes(f)) || (B && B.name.toLowerCase().includes(f));
+    });
+  }
+  return rows;
+}
+function renderHistoryResults(rows){
+  const body = rows.map(m => {
+    const A = playerById(m.playerA), B = playerById(m.playerB);
+    if (!A || !B) return '';
+    const resultLabel = m.result === 'A' ? `${escapeHtml(A.name)} won` : m.result === 'B' ? `${escapeHtml(B.name)} won` : 'Draw';
+    const methodLabel = m.method === 'Submission' && m.submission ? `Submission (${escapeHtml(m.submission)})` : (m.method || '—');
+    return `<tr>
+      <td class="caption">${fmtDateDMY(m.date)}</td>
+      <td>${escapeHtml(A.name)}</td>
+      <td>${escapeHtml(B.name)}</td>
+      <td>${resultLabel}</td>
+      <td class="caption">${methodLabel}</td>
+      <td class="n ${m.deltaA>=0?'delta-pos':'delta-neg'}">${m.deltaA>=0?'+':''}${m.deltaA}</td>
+      <td class="n ${m.deltaB>=0?'delta-pos':'delta-neg'}">${m.deltaB>=0?'+':''}${m.deltaB}</td>
+      <td class="row-actions">
+        <button class="icon-btn" aria-label="Edit roll" onclick="openEditMatch('${m.id}')">${iconEdit()}</button>
+        <button class="icon-btn" aria-label="Delete roll" onclick="confirmDeleteMatch('${m.id}')">${iconTrash()}</button>
+      </td>
+    </tr>`;
+  }).join('');
+  if (rows.length === 0) return `<div class="empty"><span class="tag">No rolls found</span><p>Log a roll or adjust your filters.</p></div>`;
+  return `
+    <div class="card">
+      <table class="t">
+        <thead><tr><th>Date</th><th>Roller A</th><th>Roller B</th><th>Result</th><th>Method</th><th class="n">Δ A</th><th class="n">Δ B</th><th></th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>`;
+}
+function renderHistory(){
+  const playerOpts = state.players.map(p => `<option value="${p.id}" ${ui.historyPlayer===p.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('');
+  const rows = getFilteredHistoryRows();
+  return `
+    <div class="section-title"><h3>Roll history</h3></div>
+    <div class="filter-row">
+      <div class="field">
+        <label for="hist-search">Search by name</label>
+        <input class="input" id="hist-search" placeholder="Roller name" value="${escapeHtml(ui.historyFilter)}" oninput="setHistoryFilter(this.value)">
+      </div>
+      <div class="field">
+        <label for="hist-player">Filter by roller</label>
+        <select class="select" id="hist-player" onchange="setHistoryPlayer(this.value)">
+          <option value="">All rollers</option>${playerOpts}
+        </select>
+      </div>
+      <button class="btn btn-ghost" id="hist-clear-btn" style="display:${(ui.historyFilter||ui.historyPlayer)?'inline-flex':'none'}" onclick="clearHistoryFilters()">Clear filters</button>
+    </div>
+    <div id="history-results">${renderHistoryResults(rows)}</div>
+  `;
+}
+function setHistoryFilter(v){
+  ui.historyFilter = v;
+  const el = document.getElementById('history-results');
+  if (el) el.innerHTML = renderHistoryResults(getFilteredHistoryRows());
+  const btn = document.getElementById('hist-clear-btn');
+  if (btn) btn.style.display = (ui.historyFilter || ui.historyPlayer) ? 'inline-flex' : 'none';
+}
+function setHistoryPlayer(v){ ui.historyPlayer = v; render(); }
+function clearHistoryFilters(){ ui.historyFilter=''; ui.historyPlayer=''; render(); }
+
+/* ---------- Settings ---------- */
+function renderSettings(){
+  const s = state.settings;
+  return `
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:var(--space-4)">Rating engine</h3>
+        <form id="settings-form">
+          <div class="field">
+            <label for="st-start">Default starting rating</label>
+            <input class="input" type="number" id="st-start" value="${s.startRating}">
+          </div>
+          <div class="form-row" style="margin-top:var(--space-4)">
+            <div class="field">
+              <label for="st-kprov">K-factor — provisional</label>
+              <input class="input" type="number" id="st-kprov" value="${s.kProvisional}">
+            </div>
+            <div class="field">
+              <label for="st-kstd">K-factor — standard</label>
+              <input class="input" type="number" id="st-kstd" value="${s.kStandard}">
+            </div>
+          </div>
+          <div class="field" style="margin-top:var(--space-4)">
+            <label for="st-thresh">Rolls before a rating leaves "provisional"</label>
+            <input class="input" type="number" id="st-thresh" value="${s.provisionalThreshold}">
+          </div>
+          <p class="caption" style="margin-top:var(--space-2)">A higher K-factor moves ratings faster. New rollers use the provisional K-factor for their first few rolls, then settle into the standard rate — this lets a new rating find its true level quickly without swinging wildly once established.</p>
+          <div style="margin-top:var(--space-4)">
+            <button type="submit" class="btn btn-primary">${iconCheck()} Save</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:var(--space-4)">Data</h3>
+        <p class="muted">Everything is stored locally in this browser. Export a backup before clearing site data or switching devices.</p>
+        <div style="display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4)">
+          <button class="btn btn-ghost" onclick="exportJSON()">${iconDownload()} Export backup (JSON)</button>
+          <button class="btn btn-ghost" onclick="exportCSV()">${iconDownload()} Export roll log (CSV)</button>
+          <label class="btn btn-ghost" style="cursor:pointer">${iconUpload()} Import backup (JSON)
+            <input type="file" accept="application/json" style="display:none" onchange="importJSON(this.files[0])">
+          </label>
+          <button class="btn btn-danger" onclick="confirmResetAll()">${iconTrash()} Reset all data</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function bindSettingsForm(){
+  const form = document.getElementById('settings-form');
+  if (!form) return;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.settings.startRating = Number(document.getElementById('st-start').value) || 1000;
+    state.settings.kProvisional = Number(document.getElementById('st-kprov').value) || 40;
+    state.settings.kStandard = Number(document.getElementById('st-kstd').value) || 20;
+    state.settings.provisionalThreshold = Number(document.getElementById('st-thresh').value) || 10;
+    saveState();
+    toast('Settings saved. Ratings recalculated.', 'ok');
+    render();
+  });
+}
+
+/* ---------- Data import/export ---------- */
+function download(filename, content, mime){
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function exportJSON(){
+  download(`mat-elo-backup-${todayISO()}.json`, JSON.stringify(state, null, 2), 'application/json');
+  toast('Backup exported.', 'ok');
+}
+function exportCSV(){
+  const { enrichedDesc } = computeStats();
+  const header = ['date','playerA','playerB','result','method','submission','notes','ratingA_before','ratingA_after','deltaA','ratingB_before','ratingB_after','deltaB'];
+  const lines = [header.join(',')];
+  enrichedDesc.filter(m=>!m.orphan).forEach(m => {
+    const A = playerById(m.playerA), B = playerById(m.playerB);
+    const row = [m.date, A?.name||'', B?.name||'', m.result, m.method||'', m.submission||'', (m.notes||'').replace(/,/g,';'),
+      m.ratingA_before, m.ratingA_after, m.deltaA, m.ratingB_before, m.ratingB_after, m.deltaB];
+    lines.push(row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+  });
+  download(`mat-elo-rolls-${todayISO()}.csv`, lines.join('\n'), 'text/csv');
+  toast('Roll log exported.', 'ok');
+}
+function importJSON(file){
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      if (!Array.isArray(parsed.players) || !Array.isArray(parsed.matches)) throw new Error('Missing players or matches.');
+      openConfirm('Import backup?', 'This replaces all rollers, rolls, and settings currently in this browser with the contents of the file. Export a backup first if you want to keep the current data.', () => {
+        state = {
+          players: parsed.players,
+          matches: parsed.matches,
+          settings: Object.assign(defaultState().settings, parsed.settings || {})
+        };
+        saveState();
+        toast('Backup imported.', 'ok');
+        render();
+      });
+    }catch(e){
+      toast('Could not import — file is not a valid Mat Elo backup.', 'err');
+    }
+  };
+  reader.readAsText(file);
+}
+function confirmResetAll(){
+  openConfirm('Reset all data?', 'This permanently deletes every roller and roll logged in this browser. Export a backup first if you might need it.', () => {
+    state = defaultState();
+    saveState();
+    toast('All data cleared.', 'ok');
+    render();
+  });
+}
+
+/* ---------- Player modal (add/edit) ---------- */
+function openPlayerModal(id){
+  ui.modal = 'player';
+  ui.modalData = id ? { ...playerById(id) } : { id: null, name:'', belt:'White', stripes:0, initialRating:'', notes:'', active:true };
+  render();
+}
+function renderPlayerModal(){
+  const d = ui.modalData;
+  const isEdit = !!d.id;
+  return `
+  <div class="scrim" onclick="closeModal()"></div>
+  <div class="modal rise-in" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>${isEdit ? 'Edit roller' : 'Add roller'}</h3>
+      <button class="icon-btn" aria-label="Close" onclick="closeModal()">${iconClose()}</button>
+    </div>
+    <form id="player-form">
+      <div class="field">
+        <label for="pf-name">Name</label>
+        <input class="input" id="pf-name" value="${escapeHtml(d.name)}" required>
+      </div>
+      <div class="form-row" style="margin-top:var(--space-4)">
+        <div class="field">
+          <label for="pf-belt">Belt</label>
+          <select class="select" id="pf-belt">${BELTS.map(b => `<option value="${b}" ${d.belt===b?'selected':''}>${b}</option>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label for="pf-stripes">Stripes</label>
+          <select class="select" id="pf-stripes">${[0,1,2,3,4].map(n => `<option value="${n}" ${Number(d.stripes)===n?'selected':''}>${n}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="field" style="margin-top:var(--space-4)">
+        <label for="pf-rating">Starting rating (optional)</label>
+        <input class="input" type="number" id="pf-rating" value="${d.initialRating ?? ''}" placeholder="Default: ${state.settings.startRating}">
+        <span class="caption">Use this to seed an experienced roller above the default — for example, an established purple belt joining the tracker mid-stream. ${isEdit ? 'Changing this recalculates this roller\'s full rating history.' : ''}</span>
+      </div>
+      <div class="field" style="margin-top:var(--space-4)">
+        <label for="pf-notes">Notes (optional)</label>
+        <input class="input" id="pf-notes" value="${escapeHtml(d.notes||'')}">
+      </div>
+      <div id="pf-error"></div>
+      <div style="margin-top:var(--space-6);display:flex;gap:var(--space-3)">
+        <button type="submit" class="btn btn-primary">${iconCheck()} ${isEdit?'Save changes':'Add roller'}</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>`;
+}
+function bindPlayerForm(){
+  const form = document.getElementById('player-form');
+  if (!form) return;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('pf-name').value.trim();
+    const err = document.getElementById('pf-error');
+    if (!name){
+      err.innerHTML = `<div class="alert err" style="margin-top:var(--space-3)">${iconWarn()} Enter a name.</div>`;
+      return;
+    }
+    const dup = state.players.some(p => p.name.toLowerCase() === name.toLowerCase() && p.id !== ui.modalData.id);
+    if (dup){
+      err.innerHTML = `<div class="alert err" style="margin-top:var(--space-3)">${iconWarn()} A roller with this name already exists.</div>`;
+      return;
+    }
+    const ratingVal = document.getElementById('pf-rating').value;
+    const payload = {
+      name,
+      belt: document.getElementById('pf-belt').value,
+      stripes: Number(document.getElementById('pf-stripes').value),
+      initialRating: ratingVal === '' ? null : Number(ratingVal),
+      notes: document.getElementById('pf-notes').value.trim(),
+    };
+    if (ui.modalData.id){
+      const p = playerById(ui.modalData.id);
+      Object.assign(p, payload);
+      toast('Roller updated.', 'ok');
+    } else {
+      state.players.push({ id: uid('p'), active: true, createdAt: Date.now(), ...payload });
+      toast('Roller added.', 'ok');
+    }
+    saveState();
+    closeModal();
+    render();
+  });
+}
+
+/* ---------- Player detail modal ---------- */
+function openPlayerDetail(id){
+  ui.modal = 'detail';
+  ui.modalData = { id };
+  ui.hhOpponent[id] = ui.hhOpponent[id] || '';
+  render();
+}
+function renderPlayerDetailModal(){
+  const id = ui.modalData.id;
+  const p = playerById(id);
+  const { stats, enrichedDesc } = computeStats();
+  const s = stats[id];
+  if (!p || !s) return `<div class="scrim" onclick="closeModal()"></div><div class="modal"><p>Roller not found.</p></div>`;
+
+  const recent = enrichedDesc.filter(m => (m.playerA === id || m.playerB === id) && !m.orphan).slice(0, 8);
+  const opponents = state.players.filter(o => o.id !== id);
+  const hhId = ui.hhOpponent[id];
+  let hhHtml = '';
+  if (hhId){
+    const hh = enrichedDesc.filter(m => !m.orphan && ((m.playerA===id && m.playerB===hhId) || (m.playerB===id && m.playerA===hhId)));
+    let w=0,l=0,d=0;
+    hh.forEach(m => {
+      const won = (m.playerA===id && m.result==='A') || (m.playerB===id && m.result==='B');
+      const lost = (m.playerA===id && m.result==='B') || (m.playerB===id && m.result==='A');
+      if (m.result==='D') d++; else if (won) w++; else if (lost) l++;
+    });
+    const opp = playerById(hhId);
+    hhHtml = `<p style="margin-top:var(--space-3)">Against ${escapeHtml(opp.name)}: <span class="mono">${w}-${l}-${d}</span> across ${hh.length} roll${hh.length===1?'':'s'}.</p>`;
+  }
+
+  return `
+  <div class="scrim" onclick="closeModal()"></div>
+  <div class="modal rise-in" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3>${escapeHtml(p.name)}</h3>
+        <p class="caption">${p.belt || 'White'}${p.stripes ? ' · ' + p.stripes + ' stripe' + (p.stripes>1?'s':'') : ''}${p.active===false ? ' · Archived' : ''}</p>
+      </div>
+      <button class="icon-btn" aria-label="Close" onclick="closeModal()">${iconClose()}</button>
+    </div>
+    <div class="stat-row">
+      <div class="statcard"><span class="l">Rating</span><span class="n">${s.rating}</span></div>
+      <div class="statcard"><span class="l">Peak</span><span class="n">${s.peak}</span></div>
+      <div class="statcard"><span class="l">Record</span><span class="n" style="font-size:20px">${s.wins}-${s.losses}-${s.draws}</span></div>
+      <div class="statcard"><span class="l">Rolls</span><span class="n">${s.played}</span></div>
+    </div>
+    <div class="chart-wrap">${ratingChartSVG(s.history)}</div>
+
+    <h4 style="margin-top:var(--space-6);margin-bottom:var(--space-3)">Recent rolls</h4>
+    ${recent.length === 0 ? `<p class="muted">No rolls logged yet.</p>` : `
+    <table class="t">
+      <thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th class="n">Δ</th></tr></thead>
+      <tbody>${recent.map(m => {
+        const isA = m.playerA === id;
+        const opp = playerById(isA ? m.playerB : m.playerA);
+        const delta = isA ? m.deltaA : m.deltaB;
+        const won = (isA && m.result==='A') || (!isA && m.result==='B');
+        const lost = (isA && m.result==='B') || (!isA && m.result==='A');
+        const label = m.result==='D' ? 'Draw' : (won ? 'Won' : 'Lost');
+        return `<tr><td class="caption">${fmtDateDMY(m.date)}</td><td>${escapeHtml(opp?.name||'—')}</td><td>${label}</td><td class="n ${delta>=0?'delta-pos':'delta-neg'}">${delta>=0?'+':''}${delta}</td></tr>`;
+      }).join('')}</tbody>
+    </table>`}
+
+    <div class="hh-panel">
+      <h4 style="margin-bottom:var(--space-3)">Head-to-head</h4>
+      <div class="field">
+        <label for="hh-select">Compare against</label>
+        <select class="select" id="hh-select" onchange="setHHOpponent('${id}', this.value)">
+          <option value="">Choose a roller</option>
+          ${opponents.map(o => `<option value="${o.id}" ${hhId===o.id?'selected':''}>${escapeHtml(o.name)}</option>`).join('')}
+        </select>
+      </div>
+      ${hhHtml}
+    </div>
+  </div>`;
+}
+function setHHOpponent(id, oppId){
+  ui.hhOpponent[id] = oppId;
+  render();
+}
+
+/* ---------- Edit match modal ---------- */
+function openEditMatch(id){
+  const m = state.matches.find(x => x.id === id);
+  if (!m) return;
+  ui.modal = 'editMatch';
+  ui.modalData = { ...m };
+  render();
+}
+function renderEditMatchModal(){
+  const d = ui.modalData;
+  const players = state.players;
+  const opts = players.map(p => `<option value="${p.id}" ${d.playerA===p.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('');
+  const optsB = players.map(p => `<option value="${p.id}" ${d.playerB===p.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('');
+  return `
+  <div class="scrim" onclick="closeModal()"></div>
+  <div class="modal rise-in" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Edit roll</h3>
+      <button class="icon-btn" aria-label="Close" onclick="closeModal()">${iconClose()}</button>
+    </div>
+    <form id="edit-match-form">
+      <div class="field">
+        <label for="em-date">Date</label>
+        <input class="input" type="date" id="em-date" value="${d.date}" required>
+      </div>
+      <div class="form-row" style="margin-top:var(--space-4)">
+        <div class="field"><label for="em-a">Roller A</label><select class="select" id="em-a">${opts}</select></div>
+        <div class="field"><label for="em-b">Roller B</label><select class="select" id="em-b">${optsB}</select></div>
+      </div>
+      <div class="field" style="margin-top:var(--space-4)">
+        <label>Result</label>
+        <div class="result-picker" id="em-result-picker">
+          <div class="result-opt ${d.result==='A'?'selected':''}" data-value="A" onclick="selectEditResult('A')">Roller A wins</div>
+          <div class="result-opt ${d.result==='D'?'selected':''}" data-value="D" onclick="selectEditResult('D')">Draw</div>
+          <div class="result-opt ${d.result==='B'?'selected':''}" data-value="B" onclick="selectEditResult('B')">Roller B wins</div>
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:var(--space-4)">
+        <div class="field">
+          <label for="em-method">Method</label>
+          <select class="select" id="em-method">
+            <option value="">—</option>
+            ${METHODS.map(m => `<option value="${m}" ${d.method===m?'selected':''}>${m}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field" id="em-submission-wrap" style="display:${d.method==='Submission'?'flex':'none'}">
+          <label for="em-submission">Submission</label>
+          <input class="input" list="submission-list" id="em-submission" value="${escapeHtml(d.submission||'')}">
+        </div>
+      </div>
+      <div class="field" style="margin-top:var(--space-4)">
+        <label for="em-notes">Notes</label>
+        <input class="input" id="em-notes" value="${escapeHtml(d.notes||'')}">
+      </div>
+      <div id="em-error"></div>
+      <div style="margin-top:var(--space-6);display:flex;gap:var(--space-3)">
+        <button type="submit" class="btn btn-primary">${iconCheck()} Save changes</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>`;
+}
+let editResultVal = null;
+function selectEditResult(v){
+  editResultVal = v;
+  document.querySelectorAll('#em-result-picker .result-opt').forEach(el => el.classList.toggle('selected', el.dataset.value===v));
+}
+function bindEditMatchForm(){
+  editResultVal = ui.modalData.result;
+  const form = document.getElementById('edit-match-form');
+  if (!form) return;
+  document.getElementById('em-method').addEventListener('change', (e) => {
+    document.getElementById('em-submission-wrap').style.display = e.target.value === 'Submission' ? 'flex' : 'none';
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const aId = document.getElementById('em-a').value, bId = document.getElementById('em-b').value;
+    const err = document.getElementById('em-error');
+    if (aId === bId){
+      err.innerHTML = `<div class="alert err" style="margin-top:var(--space-3)">${iconWarn()} Choose two different rollers.</div>`;
+      return;
+    }
+    const m = state.matches.find(x => x.id === ui.modalData.id);
+    m.date = document.getElementById('em-date').value;
+    m.playerA = aId; m.playerB = bId;
+    m.result = editResultVal;
+    m.method = document.getElementById('em-method').value;
+    m.submission = document.getElementById('em-submission').value;
+    m.notes = document.getElementById('em-notes').value;
+    saveState();
+    toast('Roll updated.', 'ok');
+    closeModal();
+    render();
+  });
+}
+
+/* ---------- Confirm modal ---------- */
+let pendingConfirm = null;
+function openConfirm(title, message, onConfirm){
+  ui.modal = 'confirm';
+  ui.modalData = { title, message };
+  pendingConfirm = onConfirm;
+  render();
+}
+function renderConfirmModal(){
+  const d = ui.modalData;
+  return `
+  <div class="scrim" onclick="closeModal()"></div>
+  <div class="modal rise-in" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3>${escapeHtml(d.title)}</h3><button class="icon-btn" aria-label="Close" onclick="closeModal()">${iconClose()}</button></div>
+    <p class="muted">${escapeHtml(d.message)}</p>
+    <div style="margin-top:var(--space-6);display:flex;gap:var(--space-3)">
+      <button class="btn btn-danger" onclick="runConfirm()">${iconCheck()} Confirm</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>`;
+}
+function runConfirm(){
+  const fn = pendingConfirm;
+  closeModal();
+  if (fn) fn();
+}
+function confirmDeleteMatch(id){
+  openConfirm('Delete this roll?', 'This removes the roll from the log and recalculates every rating after it.', () => {
+    state.matches = state.matches.filter(m => m.id !== id);
+    saveState();
+    toast('Roll deleted.', 'ok');
+    render();
+  });
+}
+function confirmDeletePlayer(id){
+  const p = playerById(id);
+  openConfirm(`Delete ${p ? p.name : 'this roller'}?`, 'This permanently removes the roller. Only possible because they have no rolls logged yet.', () => {
+    state.players = state.players.filter(x => x.id !== id);
+    saveState();
+    toast('Roller deleted.', 'ok');
+    render();
+  });
+}
+
+/* ---------- Modal shell ---------- */
+function renderModal(){
+  const root = document.getElementById('modal-root');
+  if (!ui.modal){ root.innerHTML = ''; return; }
+  if (ui.modal === 'player'){ root.innerHTML = renderPlayerModal(); bindPlayerForm(); }
+  else if (ui.modal === 'detail'){ root.innerHTML = renderPlayerDetailModal(); }
+  else if (ui.modal === 'editMatch'){ root.innerHTML = renderEditMatchModal(); bindEditMatchForm(); }
+  else if (ui.modal === 'confirm'){ root.innerHTML = renderConfirmModal(); }
+  document.addEventListener('keydown', escCloseOnce);
+}
+function escCloseOnce(e){
+  if (e.key === 'Escape'){ closeModal(); document.removeEventListener('keydown', escCloseOnce); }
+}
+function closeModal(){
+  ui.modal = null; ui.modalData = null;
+  document.getElementById('modal-root').innerHTML = '';
+}
+
+/* ---------- Rating history chart (inline SVG, no external library) ---------- */
+function ratingChartSVG(history){
+  if (!history || history.length < 2){
+    return `<div class="empty"><span class="tag">No rolls yet</span><p>Log a roll to start this roller's rating history.</p></div>`;
+  }
+  const w = 560, h = 160, pad = 30;
+  const ratings = history.map(pt => pt.rating);
+  const min = Math.min(...ratings), max = Math.max(...ratings);
+  const range = (max - min) || 20;
+  const yFor = r => h - pad - ((r - min) / range) * (h - pad * 2);
+  const xFor = i => pad + (i / (history.length - 1)) * (w - pad * 2);
+  const points = history.map((pt, i) => `${xFor(i).toFixed(1)},${yFor(pt.rating).toFixed(1)}`).join(' ');
+  const areaPoints = `${xFor(0).toFixed(1)},${(h - pad).toFixed(1)} ${points} ${xFor(history.length - 1).toFixed(1)},${(h - pad).toFixed(1)}`;
+  const circles = history.map((pt, i) =>
+    `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(pt.rating).toFixed(1)}" r="2.5" style="fill:var(--accent)"><title>${pt.date ? fmtDateDMY(pt.date) : 'Start'}: ${pt.rating}</title></circle>`
+  ).join('');
+  return `
+  <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rating history over time">
+    <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" style="stroke:var(--border)" stroke-width="1"/>
+    <polygon points="${areaPoints}" style="fill:var(--accent);opacity:0.12"/>
+    <polyline points="${points}" style="fill:none;stroke:var(--accent);stroke-width:2"/>
+    ${circles}
+    <text x="${pad}" y="${pad-12}" style="font-family:var(--font-mono);font-size:11px;fill:var(--muted-text)">${max}</text>
+    <text x="${pad}" y="${h-pad+16}" style="font-family:var(--font-mono);font-size:11px;fill:var(--muted-text)">${min}</text>
+  </svg>`;
+}
+
+/* ---------- toast ---------- */
+function toast(message, kind){
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className = `toast ${kind || 'ok'}`;
+  el.textContent = message;
+  root.innerHTML = '';
+  root.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
+}
+
+/* ---------- icons (outline, 1.6px stroke — Phosphor-regular spirit, inlined for offline use) ---------- */
+function iconPlus(){ return `<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`; }
+function iconEdit(){ return `<svg class="icon" viewBox="0 0 24 24"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19 3 20l1-4Z"/></svg>`; }
+function iconTrash(){ return `<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13"/></svg>`; }
+function iconClose(){ return `<svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>`; }
+function iconCheck(){ return `<svg class="icon" viewBox="0 0 24 24"><polyline points="5,13 10,18 19,7"/></svg>`; }
+function iconWarn(){ return `<svg class="icon" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M12 3 2 20h20Z"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/></svg>`; }
+function iconDownload(){ return `<svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>`; }
+function iconUpload(){ return `<svg class="icon" viewBox="0 0 24 24"><path d="M12 20V8m0 0-5 5m5-5 5 5M4 4h16"/></svg>`; }
+function iconArchive(){ return `<svg class="icon" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>`; }
+function iconRestore(){ return `<svg class="icon" viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 13a8 8 0 1 0 2-8.4L4 10"/></svg>`; }
+function iconTheme(){ return `<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.4-7.4-1.4 1.4M7 17l-1.4 1.4M17 17l1.4 1.4M5.6 4.6 7 6"/></svg>`; }
+function iconSpark(){ return `<svg class="icon" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2"/></svg>`; }
+
+/* ---------- boot ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  render();
+});
+
+</script>
+</body>
+</html>
